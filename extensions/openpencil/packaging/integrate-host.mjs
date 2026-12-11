@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const frame = fileURLToPath(new URL('../web/hosted-frame.mjs', import.meta.url));
+const storage = fileURLToPath(new URL('../web/hosted-storage.mjs', import.meta.url));
 
 async function replaceOnce(file, from, to) {
   const contents = await readFile(file, 'utf8');
@@ -15,6 +16,19 @@ async function replaceOnce(file, from, to) {
 
 export async function integrateHost(source) {
   await copyFile(frame, join(source, 'src', 'views', 'zai-extension-frame.mjs'));
+  await copyFile(storage, join(source, 'src', 'zai-extension-storage.mjs'));
+  const main = join(source, 'src', 'main.ts');
+  const startup = "import { reportBootFailure, runSupportGate } from '@/app/shell/support/gate'";
+  await replaceOnce(main, startup, `${startup}
+import { installHostedStorage } from './zai-extension-storage.mjs'
+
+installHostedStorage(window)`);
+  const updates = join(source, 'src', 'app', 'shell', 'updater', 'web.ts');
+  await replaceOnce(updates, 'export function useWebUpdates(): void {', `export function useWebUpdates(): void {
+  if (window.parent !== window && new URLSearchParams(location.search).get('zai-extension') === '1') return`);
+  const credentials = join(source, 'src', 'app', 'settings', 'credentials', 'app.ts');
+  await replaceOnce(credentials, '  if (IS_TAURI) return\n', `  if (IS_TAURI || (window.parent !== window && new URLSearchParams(location.search).get('zai-extension') === '1')) return
+`);
   const workspace = join(source, 'src', 'views', 'WorkspaceView.vue');
   const anchor = "import { startEmbedderBridge } from '@/app/document/io/embedder'";
   await replaceOnce(workspace, anchor, `${anchor}
