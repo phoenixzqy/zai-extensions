@@ -20,9 +20,10 @@ export async function integrateHost(source) {
   const main = join(source, 'src', 'main.ts');
   const startup = "import { reportBootFailure, runSupportGate } from '@/app/shell/support/gate'";
   await replaceOnce(main, startup, `${startup}
-import { installHostedStorage } from './zai-extension-storage.mjs'
-
-installHostedStorage(window)`);
+import { installHostedStorage } from './zai-extension-storage.mjs'`);
+  await replaceOnce(main, '  try {\n    // A Cloud server', `  try {
+    if (installHostedStorage(window)) await import('fake-indexeddb/auto')
+    // A Cloud server`);
   const updates = join(source, 'src', 'app', 'shell', 'updater', 'web.ts');
   await replaceOnce(updates, 'export function useWebUpdates(): void {', `export function useWebUpdates(): void {
   if (window.parent !== window && new URLSearchParams(location.search).get('zai-extension') === '1') return`);

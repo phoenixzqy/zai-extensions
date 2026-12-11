@@ -11,9 +11,10 @@ function volatileStorage() {
 }
 
 export function installHostedStorage(view) {
-  if (view.parent === view || new URL(view.location.href).searchParams.get('zai-extension') !== '1') return;
+  if (view.parent === view || new URL(view.location.href).searchParams.get('zai-extension') !== '1') return false;
   for (const key of ['localStorage', 'sessionStorage']) {
     Object.defineProperty(view, key, { value: volatileStorage() });
   }
   view.localStorage.setItem('open-pencil:credential-persistence', 'session');
+  return true;
 }
