@@ -35,7 +35,7 @@ function safeLive(config, location) {
   return { endpoint: endpoint.href, token: config.token };
 }
 
-export function startHostedFrame(view, { startBridge, openFile, isOpen, startAutomation }) {
+export function startHostedFrame(view, adapter) {
   if (view.parent === view || new URL(view.location.href).searchParams.get('zai-extension') !== '1') return undefined;
   const origin = view.location.origin;
   let connection;
@@ -43,7 +43,7 @@ export function startHostedFrame(view, { startBridge, openFile, isOpen, startAut
   function connect(event) {
     if (stopped || connection || event.source !== view.parent || event.origin !== origin ||
       event.data?.protocol !== protocol || event.data.type !== 'connect' || event.ports.length !== 1) return;
-    connection = startChannel(event.ports[0], origin, view.location, { startBridge, openFile, isOpen, startAutomation });
+    connection = startChannel(event.ports[0], origin, view.location, adapter);
     view.removeEventListener('message', connect);
   }
   view.addEventListener('message', connect);
@@ -55,11 +55,12 @@ export function startHostedFrame(view, { startBridge, openFile, isOpen, startAut
   };
 }
 
-function startChannel(port, origin, location, { startBridge, openFile, isOpen, startAutomation }) {
+function startChannel(port, origin, location, { startBridge, openFile, isOpen, startAutomation, capture }) {
   const controller = new AbortController();
   const pipe = localEmbed(origin);
   let opened;
   let opening = false;
+  let frozen = false;
   let currentSave;
   let stopAutomation;
   let sequence = 0;
@@ -90,13 +91,27 @@ function startChannel(port, origin, location, { startBridge, openFile, isOpen, s
   const editor = connectOpenPencil(pipe.page, { save: keep, signal: controller.signal, listener: pipe.listener });
   void editor.then(handle => {
     handle.on('edited', ({ edited }) => send({ type: 'dirty', dirty: edited }));
-    send({ type: 'connected' });
+    send({ type: 'connected', recovery: !!capture });
   }).catch(() => {});
 
   port.onmessage = async ({ data }) => {
     if (!data || data.protocol !== protocol) return;
     if (data.type === 'saved' && currentSave?.id === data.id) {
       currentSave.settle(data.ok === true ? undefined : String(data.error || 'zai did not save the file.').slice(0, 512));
+    }
+    if (data.type === 'checkpoint' && Number.isSafeInteger(data.id) && capture && opened && isOpen(opened)) {
+      try {
+        if (data.freeze && !frozen) {
+          frozen = true;
+          stopAutomation?.();
+          stopAutomation = undefined;
+        }
+        const dirty = opened.hasUnsavedChanges();
+        send({ type: 'checkpointed', id: data.id, clean: !dirty, file: dirty ? await capture(opened) : undefined });
+      } catch (error) {
+        send({ type: 'checkpoint-error', id: data.id, error: String(error.message).slice(0, 512) });
+      }
+      return;
     }
     if (data.type !== 'open' || !Number.isSafeInteger(data.id)) return;
     if (opening || opened || !(data.file instanceof File)) {
@@ -107,6 +122,7 @@ function startChannel(port, origin, location, { startBridge, openFile, isOpen, s
     try {
       const live = safeLive(data.live, location);
       await (await editor).open(data.file, { save: true });
+      if (data.restore === true) opened?.markDocumentChanged();
       if (live && !controller.signal.aborted) stopAutomation = startAutomation(opened, live);
       send({ type: 'opened', id: data.id });
     } catch (error) {

@@ -24,6 +24,17 @@ import { installHostedStorage } from './zai-extension-storage.mjs'`);
   await replaceOnce(main, '  try {\n    // A Cloud server', `  try {
     if (installHostedStorage(window)) await import('fake-indexeddb/auto')
     // A Cloud server`);
+
+  const documentSource = join(source, 'src', 'app', 'document', 'io', 'source', 'actions.ts');
+  await replaceOnce(documentSource, '    saveFigFileToStorage,\n    setKeptDocumentSource,', `    snapshotHostedDocument: () => exportFigFile(editor.graph, figExportOptions()),
+    saveFigFileToStorage,
+    setKeptDocumentSource,`);
+  const documentIO = join(source, 'src', 'app', 'document', 'io', 'create.ts');
+  await replaceOnce(documentIO, '    saveFigFileCopy: sourceActions.saveFigFileCopy,', `    saveFigFileCopy: sourceActions.saveFigFileCopy,
+    snapshotHostedDocument: sourceActions.snapshotHostedDocument,`);
+  const storeModules = join(source, 'src', 'app', 'editor', 'session', 'modules.ts');
+  await replaceOnce(storeModules, '    saveFigFileCopy: documentIO.saveFigFileCopy,', `    saveFigFileCopy: documentIO.saveFigFileCopy,
+    snapshotHostedDocument: documentIO.snapshotHostedDocument,`);
   const updates = join(source, 'src', 'app', 'shell', 'updater', 'web.ts');
   await replaceOnce(updates, 'export function useWebUpdates(): void {', `export function useWebUpdates(): void {
   if (window.parent !== window && new URLSearchParams(location.search).get('zai-extension') === '1') return`);
@@ -46,6 +57,9 @@ import { startHostedFrame } from './zai-extension-frame.mjs'`);
       startBridge: startEmbedderBridge,
       openFile: openFileInNewTab,
       isOpen: (store: ReturnType<typeof getActiveStore>) => getTabForStore(store) !== undefined,
+      capture: async (store: ReturnType<typeof getActiveStore>) => new File(
+        [Uint8Array.from(await store.snapshotHostedDocument())], 'recovery.fig', { type: 'application/octet-stream' }
+      ),
       startAutomation: (store: ReturnType<typeof getActiveStore>, live: { endpoint: string; token: string }) => {
         const documentId = getTabForStore(store)?.id
         if (!documentId) throw new Error('The hosted editor document is no longer open')

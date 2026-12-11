@@ -14,6 +14,7 @@ test('one frame accepts one host document and waits for save confirmation', { ti
   let connect;
   let embed;
   let stopped = false;
+  let modified = false;
   const parent = {
     postMessage(data, target) {
       assert.deepEqual(data, { protocol, type: 'ready' });
@@ -35,7 +36,8 @@ test('one frame accepts one host document and waits for save confirmation', { ti
       } });
       return () => embed.close();
     },
-    async openFile(file) { return { name: file.name }; },
+    async openFile(file) { return { name: file.name, hasUnsavedChanges: () => modified, markDocumentChanged: () => { modified = true; } }; },
+    async capture() { return new File(['unsaved design'], 'recovery.fig'); },
     isOpen: () => true,
     startAutomation(store, live) {
       started.push([store.name, live.endpoint]);
@@ -74,6 +76,13 @@ test('one frame accepts one host document and waits for save confirmation', { ti
     };
     await assert.rejects(keep(false), /conflict/);
     await keep(true);
+    assert.equal((await send({ type: 'checkpoint', id: 21 })).clean, true);
+    modified = true;
+    const checkpoint = await send({ type: 'checkpoint', id: 22, freeze: true });
+    assert.equal(checkpoint.type, 'checkpointed');
+    assert.equal(await checkpoint.file.text(), 'unsaved design');
+    assert.equal(modified, true);
+    assert.equal(stopped, true);
   } finally {
     stop();
     port2.close();
