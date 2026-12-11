@@ -35,6 +35,12 @@ installHostedStorage(window)`);
 import { connectAutomation } from '@/app/automation/bridge/server'
 import { startHostedFrame } from './zai-extension-frame.mjs'`);
 
+  await replaceOnce(workspace, `  stopWebMCP = startWebMCP(getActiveStore)
+  await startMCPRuntime(getActiveStore)`, `  if (new URLSearchParams(location.search).get('zai-extension') !== '1' || window.parent === window) {
+    stopWebMCP = startWebMCP(getActiveStore)
+    await startMCPRuntime(getActiveStore)
+  }`);
+
   await replaceOnce(workspace, '    const embedder = readEmbedderOrigin(window.location.search)', `    const hosted = startHostedFrame(window, {
       startBridge: startEmbedderBridge,
       openFile: openFileInNewTab,
@@ -78,6 +84,16 @@ import { startHostedFrame } from './zai-extension-frame.mjs'`);
   await replaceOnce(join(source, 'src', 'router.ts'), '  history: createWebHistory(),', `  history: createWebHistory(
     new URLSearchParams(location.search).get('zai-extension') === '1' ? new URL('.', location.href).pathname : undefined
   ),`);
+
+  const recovery = join(source, 'src', 'app', 'document', 'recovery', 'session', 'index.ts');
+  await replaceOnce(recovery, 'function sessionLocks(): SessionLocks | undefined {', `function sessionLocks(): SessionLocks | undefined {
+  if (typeof window !== 'undefined' && window.parent !== window && new URLSearchParams(location.search).get('zai-extension') === '1') return undefined`);
+
+  const fonts = join(source, 'src', 'app', 'editor', 'fonts', 'browser-fetch.ts');
+  await replaceOnce(fonts, '    if (url.origin === origin) return nativeFetch(request)', `    if (url.origin === origin) return nativeFetch(request)
+    if (typeof window !== 'undefined' && window.parent !== window && new URLSearchParams(location.search).get('zai-extension') === '1') {
+      throw new Error('Remote font downloads are unavailable in the hosted editor')
+    }`);
 
   await replaceOnce(join(source, 'vite', 'modes.ts'), `    cloudSite: false,
     plugins: () => [openPencilPwaPlugin()]
