@@ -8,6 +8,6 @@ This repository is the reviewed catalog for opt-in extensions to [zai](https://g
 
 Open a pull request with the publisher identity, source repository, requested permissions, compatible zai versions, and the release artifacts. Include verification instructions and describe whether the extension adds GUI file handlers, agent skills, MCP tools, or a server-side process. Changes to a release must use a new version, rather than replacing the artifact for an existing version.
 
-Use the [catalog format](docs/catalog-v1.md) for machine-readable entries. Release files must be available over HTTPS and have a published SHA-256 digest. A digest verifies the downloaded bytes against the reviewed catalog; it is not an endorsement of the extension or a substitute for reviewing its source and permissions.
+Use the [catalog format](docs/catalog-v1.md) for machine-readable entries and the [package contract](docs/package-v1.md) to implement the extension. Release files must be available over HTTPS and have a published SHA-256 digest. A digest verifies the downloaded bytes against the reviewed catalog; it is not an endorsement of the extension or a substitute for reviewing its source and permissions.
 
 Extensions that distribute third-party software must include its required notices in the shipped artifact and identify the upstream projects in the extension's documentation. Extensions are maintained by their listed publishers unless otherwise stated.
