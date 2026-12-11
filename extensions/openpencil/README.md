@@ -10,4 +10,8 @@ To assemble the upstream editor and skill payload, use Node.js 24 and Bun 1.4.4,
 
 Run `npm ci`, then `npm run build:bundle -- <editor-payload> <verified-node-distribution> <new-archive.zip>` on the target platform. Use the official Node.js v24.21.0 distribution for that platform and verify it against the upstream release checksums before unpacking it. The ZIP includes the Node license, locked runtime dependencies, and a versioned zai extension manifest. Record the emitted SHA-256 for the release catalog.
 
-This source is not an installable release. A release must package the complete extension, including runtime dependencies and notices, and have a verified artifact listed in the [catalog](../../catalog.json).
+## Install the preview
+
+OpenPencil 0.1.0 is a Linux x64 preview for a zai build with extension-host schema 1. In zai, use **Settings → Extensions → Browse catalog**, or run `zai extension install openpencil` on the workspace server to review the release before approving its checksum. Open a design in the GUI before launching a managed Codex session that should edit it live. A new TUI Codex session uses the headless tools without a GUI. Save and close design tabs before disabling or updating the extension.
+
+The [release](https://github.com/phoenixzqy/zai-extensions/releases/tag/openpencil-v0.1.0) includes the complete bundle and upstream notices. The [catalog](../../catalog.json) records the verified artifact and compatibility. Use locally bundled fonts if your design must be editable without network font access. Hosted editor preferences and browser storage are private to each frame and do not persist across reloads.

@@ -2,7 +2,7 @@
 
 This repository is the reviewed catalog for opt-in extensions to [zai](https://github.com/phoenixzqy/zai-cli). Catalog entries describe releases; browsing the catalog does not download or run extension code. An extension is installed on the zai server that owns the workspace, not in the browser.
 
-`catalog.json` is the versioned catalog. It has no installable releases yet.
+`catalog.json` is the versioned catalog. The first release is the [OpenPencil integration](extensions/openpencil/README.md) preview for Linux x64 and a zai build with extension-host schema 1.
 
 ## Submitting an extension
 

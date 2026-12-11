@@ -1,4 +1,24 @@
 {
   "schema": 1,
-  "extensions": []
+  "extensions": [
+    {
+      "id": "openpencil",
+      "name": "OpenPencil",
+      "publisher": "phoenixzqy (independent integration)",
+      "source": "https://github.com/phoenixzqy/zai-extensions/tree/main/extensions/openpencil",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "host": { "min": "0.1.0", "maxExclusive": "0.2.0" },
+          "permissions": ["workspace.read", "workspace.write", "gui.embed", "native.execute", "agent.skills"],
+          "artifacts": {
+            "linux-amd64": {
+              "url": "https://github.com/phoenixzqy/zai-extensions/releases/download/openpencil-v0.1.0/openpencil-linux-amd64-release.zip",
+              "sha256": "86958d3bba15c915ec616a8866dab4949eb37e7b476b7b7c2f2208be8642b5ea"
+            }
+          }
+        }
+      ]
+    }
+  ]
 }
