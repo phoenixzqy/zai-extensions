@@ -1,13 +1,14 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { lstat, mkdtemp, readdir, rm, link, copyFile } from 'node:fs/promises';
+import { lstat, mkdtemp, readFile, readdir, rm, link, copyFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { ZipFile } from 'yazl';
 
 const source = fileURLToPath(new URL('../', import.meta.url));
+const { version } = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'));
 const host = { min: '0.1.0', maxExclusive: '0.2.0' };
 const nodePath = process.platform === 'win32' ? 'runtime/node.exe' : 'runtime/node';
 const nativeProgram = file => ({ executable: nodePath, packageArgs: [file] });
@@ -17,7 +18,7 @@ const cpu = { x64: 'amd64', arm64: 'arm64' };
 const manifest = {
   schema: 1,
   id: 'openpencil',
-  version: '0.1.0',
+  version,
   host,
   permissions: ['workspace.read', 'workspace.write', 'gui.embed', 'native.execute', 'agent.skills'],
   files: [

@@ -96,6 +96,10 @@ import { startHostedFrame } from './zai-extension-frame.mjs'`);
       throw new Error('Remote font downloads are unavailable in the hosted editor')
     }`);
 
+  const compression = join(source, 'packages', 'core', 'src', 'io', 'formats', 'fig', 'export', 'compress.ts');
+  await replaceOnce(compression, "  if (typeof Worker !== 'undefined' && IS_BROWSER) return buildInWorker(parts)",
+    "  if (typeof Worker !== 'undefined' && IS_BROWSER && globalThis.origin !== 'null') return buildInWorker(parts)");
+
   await replaceOnce(join(source, 'vite', 'modes.ts'), `    cloudSite: false,
     plugins: () => [openPencilPwaPlugin()]
   },`, `    cloudSite: false,
