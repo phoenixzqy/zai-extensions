@@ -4,12 +4,17 @@
   "version": "0.1.0",
   "type": "module",
   "engines": { "node": ">=24" },
-  "scripts": { "test": "node --test", "build:editor": "node packaging/editor.mjs" },
+  "scripts": {
+    "test": "node --test",
+    "build:editor": "node packaging/editor.mjs",
+    "build:bundle": "node packaging/bundle.mjs"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "@open-pencil/cli": "0.18.0",
     "@open-pencil/embed": "0.18.0",
     "@open-pencil/mcp": "0.18.0",
     "zod": "3.25.76"
-  }
+  },
+  "devDependencies": { "yazl": "3.3.1" }
 }

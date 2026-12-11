@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { integrateHost } from './integrate-host.mjs';
 
 const revision = '921437e1ed63266cf2f09513ab9e39b39fb74ef8';
 const sha256 = '6c184cc90c50e5f4c6b3bd5c282fe9fe3dba92ed19dc564405735a77948206cf';
@@ -49,6 +50,7 @@ async function build(output) {
     const source = join(scratch, 'source');
     await mkdir(source);
     execFileSync('tar', ['-xf', archive, '--strip-components', '1', '-C', source], { stdio: 'inherit' });
+    await integrateHost(source);
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
       /^(PATH|HOME|USERPROFILE|APPDATA|LOCALAPPDATA|SYSTEMROOT|WINDIR|COMSPEC|PATHEXT|TMPDIR|TEMP|TMP|RUSTUP_HOME|CARGO_HOME)$/i.test(key)));
     Object.assign(env, { CI: '1', VITE_OPENPENCIL_CLOUD: 'off', VITE_OPENPENCIL_FEEDBACK: 'off' });

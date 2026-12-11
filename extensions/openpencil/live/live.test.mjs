@@ -8,8 +8,11 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
 const executable = fileURLToPath(new URL('./server.mjs', import.meta.url));
+const agentExecutable = fileURLToPath(new URL('./client.mjs', import.meta.url));
 
 function startBridge(scratch, signal) {
   const appToken = randomBytes(32).toString('hex');
@@ -44,6 +47,20 @@ test('live bridges have separate scoped credentials and clean up on stdin close'
     assert.equal(editorIsNotClient.status, 403);
     const wrongBridge = await request(second.port, '/mcp', first.clientToken, {});
     assert.equal(wrongBridge.status, 401);
+    const agent = new Client({ name: 'live-extension-test', version: '1.0.0' });
+    try {
+      await agent.connect(new StdioClientTransport({
+        command: process.execPath, args: [agentExecutable], stderr: 'inherit',
+        env: { ZAI_EXTENSION_LIVE_PORT: String(first.port), ZAI_EXTENSION_LIVE_CLIENT_TOKEN: first.clientToken }
+      }));
+      const { tools } = await agent.listTools(undefined, { signal });
+      assert.ok(tools.some(tool => tool.name === 'get_page_tree'));
+      for (const blocked of ['eval', 'create_document', 'open_document', 'close_document', 'update_settings']) {
+        assert.ok(!tools.some(tool => tool.name === blocked), `${blocked} leaked into the agent connection`);
+      }
+    } finally {
+      await agent.close();
+    }
   } finally {
     try {
       for (const [code] of await Promise.all(bridges.map(bridge => bridge.close()))) assert.equal(code, 0);

@@ -1,0 +1,73 @@
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const frame = fileURLToPath(new URL('../web/hosted-frame.mjs', import.meta.url));
+
+async function replaceOnce(file, from, to) {
+  const contents = await readFile(file, 'utf8');
+  const at = contents.indexOf(from);
+  if (at === -1 || contents.indexOf(from, at + from.length) !== -1) {
+    throw new Error(`OpenPencil host integration no longer matches ${file}. Review the pinned upstream revision.`);
+  }
+  await writeFile(file, `${contents.slice(0, at)}${to}${contents.slice(at + from.length)}`);
+}
+
+export async function integrateHost(source) {
+  await copyFile(frame, join(source, 'src', 'views', 'zai-extension-frame.mjs'));
+  const workspace = join(source, 'src', 'views', 'WorkspaceView.vue');
+  const anchor = "import { startEmbedderBridge } from '@/app/document/io/embedder'";
+  await replaceOnce(workspace, anchor, `${anchor}
+import { connectAutomation } from '@/app/automation/bridge/server'
+import { startHostedFrame } from './zai-extension-frame.mjs'`);
+
+  await replaceOnce(workspace, '    const embedder = readEmbedderOrigin(window.location.search)', `    const hosted = startHostedFrame(window, {
+      startBridge: startEmbedderBridge,
+      openFile: openFileInNewTab,
+      isOpen: (store: ReturnType<typeof getActiveStore>) => getTabForStore(store) !== undefined,
+      startAutomation: (store: ReturnType<typeof getActiveStore>, live: { endpoint: string; token: string }) => {
+        const documentId = getTabForStore(store)?.id
+        if (!documentId) throw new Error('The hosted editor document is no longer open')
+        return connectAutomation(() => store, live.token, live.endpoint, documentId).disconnect
+      }
+    })
+    if (hosted) {
+      stopEmbedderBridge = hosted
+      return
+    }
+    const embedder = readEmbedderOrigin(window.location.search)`);
+
+  const automation = join(source, 'src', 'app', 'automation', 'bridge', 'server.ts');
+  await replaceOnce(automation, '  automationURL: string\n) {', '  automationURL: string,\n  hostedDocumentId?: string\n) {');
+  await replaceOnce(automation, `          const result = await handleAutomationRequest(
+            getStore(),
+            msg.command,
+            msg.args,
+            controller.signal
+          )`, `          let args = msg.args
+          if (hostedDocumentId) {
+            const requested = isRecord(args) ? args.document_id : undefined
+            if (requested !== undefined && requested !== hostedDocumentId) {
+              throw new Error('The requested document is outside this editor session')
+            }
+            args = { ...(isRecord(args) ? args : {}), document_id: hostedDocumentId }
+          }
+          let result = await handleAutomationRequest(getStore(), msg.command, args, controller.signal)
+          if (hostedDocumentId && msg.command === 'list_documents' && isRecord(result) &&
+              isRecord(result.result) && Array.isArray(result.result.documents)) {
+            result = {
+              ...result,
+              result: { documents: result.result.documents.filter(document => isRecord(document) && document.id === hostedDocumentId) }
+            }
+          }`);
+
+  await replaceOnce(join(source, 'src', 'router.ts'), '  history: createWebHistory(),', `  history: createWebHistory(
+    new URLSearchParams(location.search).get('zai-extension') === '1' ? new URL('.', location.href).pathname : undefined
+  ),`);
+
+  await replaceOnce(join(source, 'vite', 'modes.ts'), `    cloudSite: false,
+    plugins: () => [openPencilPwaPlugin()]
+  },`, `    cloudSite: false,
+    plugins: () => [openPencilPwaPlugin({ disable: true })]
+  },`);
+}
