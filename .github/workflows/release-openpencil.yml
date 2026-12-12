@@ -1,0 +1,90 @@
+name: Release OpenPencil
+
+on:
+  push:
+    tags: ['openpencil-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-openpencil-${{ github.ref }}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-openpencil.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          fetch-depth: 0
+          path: catalog-checkout
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: openpencil-*-*
+          path: ${{ runner.temp }}/bundles
+      - name: Validate the tag and stage matching ZIPs
+        env:
+          RELEASE_ROOT: ${{ github.server_url }}/${{ github.repository }}/releases/download
+        run: |
+          source=$(git rev-parse HEAD)
+          test "$(git -C catalog-checkout rev-parse "$GITHUB_REF^{commit}")" = "$source"
+          git -C catalog-checkout merge-base --is-ancestor "$source" HEAD
+          mkdir "$RUNNER_TEMP/release"
+          node extensions/openpencil/packaging/release.mjs "$GITHUB_REF_NAME" "$RELEASE_ROOT" \
+            "$RUNNER_TEMP/bundles" "$RUNNER_TEMP/release" catalog-checkout/catalog.json
+      - name: Publish and verify the public release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ROOT: ${{ github.server_url }}/${{ github.repository }}/releases/download
+        working-directory: ${{ runner.temp }}/release
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' > "$RUNNER_TEMP/release-state"; then
+            gh release create "$GITHUB_REF_NAME" openpencil-*.zip --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --prerelease --title "OpenPencil ${GITHUB_REF_NAME#openpencil-v}" --generate-notes
+          elif [[ $(cat "$RUNNER_TEMP/release-state") != false ]]; then
+            echo 'A draft release already exists; inspect it before retrying.' >&2
+            exit 1
+          fi
+          mkdir "$RUNNER_TEMP/verified"
+          for archive in openpencil-*.zip; do
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --max-time 120 \
+              "$RELEASE_ROOT/$GITHUB_REF_NAME/$archive" --output "$RUNNER_TEMP/verified/$archive"
+            cmp "$archive" "$RUNNER_TEMP/verified/$archive"
+          done
+      - name: Commit verified catalog metadata for review
+        working-directory: catalog-checkout
+        env:
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          branch="catalog/$GITHUB_REF_NAME"
+          cp "$RUNNER_TEMP/release/catalog.json" catalog.json
+          if git diff --quiet -- catalog.json; then
+            echo "Catalog already lists $GITHUB_REF_NAME." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if git ls-remote --exit-code origin "refs/heads/$branch"; then
+            git fetch --no-tags origin "refs/heads/$branch"
+            git show FETCH_HEAD:catalog.json > "$RUNNER_TEMP/existing-catalog.json"
+            cmp catalog.json "$RUNNER_TEMP/existing-catalog.json"
+          else
+            status=$?
+            if [[ "$status" != 2 ]]; then exit "$status"; fi
+            git add -- catalog.json
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "List the verified $GITHUB_REF_NAME release"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          echo "[Open the catalog pull request]($REPOSITORY_URL/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
