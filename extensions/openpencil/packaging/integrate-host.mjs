@@ -17,6 +17,14 @@ async function replaceOnce(file, from, to) {
 export async function integrateHost(source) {
   await copyFile(frame, join(source, 'src', 'views', 'zai-extension-frame.mjs'));
   await copyFile(storage, join(source, 'src', 'zai-extension-storage.mjs'));
+  await replaceOnce(join(source, 'src', 'components', 'brand', 'BrandMark.vue'),
+    'return `/brand/${sources[variant]}${suffix}.svg`',
+    'return `${import.meta.env.BASE_URL}brand/${sources[variant]}${suffix}.svg`');
+  await replaceOnce(join(source, 'src', 'app', 'shell', 'support', 'render.ts'),
+    "icon.src = '/brand/app-icon.svg'",
+    'icon.src = `${import.meta.env.BASE_URL}brand/app-icon.svg`');
+  await replaceOnce(join(source, 'src', 'splash', 'style.css'),
+    "url('/brand/app-icon.svg')", "url('./brand/app-icon.svg')");
   const main = join(source, 'src', 'main.ts');
   const startup = "import { reportBootFailure, runSupportGate } from '@/app/shell/support/gate'";
   await replaceOnce(main, startup, `${startup}
