@@ -8,6 +8,17 @@
       "source": "https://github.com/phoenixzqy/zai-extensions/tree/main/extensions/openpencil",
       "releases": [
         {
+          "version": "0.1.3",
+          "host": { "min": "0.1.0", "maxExclusive": "0.2.0" },
+          "permissions": ["workspace.read", "workspace.write", "gui.embed", "native.execute", "agent.skills"],
+          "artifacts": {
+            "linux-amd64": {
+              "url": "https://github.com/phoenixzqy/zai-extensions/releases/download/openpencil-v0.1.3/openpencil-0.1.3-linux-amd64.zip",
+              "sha256": "475a7924c8ecd59383eb90ac2a5e6634f5f8dffbe4f88b371b5b8e3f7d9673b5"
+            }
+          }
+        },
+        {
           "version": "0.1.2",
           "host": { "min": "0.1.0", "maxExclusive": "0.2.0" },
           "permissions": ["workspace.read", "workspace.write", "gui.embed", "native.execute", "agent.skills"],

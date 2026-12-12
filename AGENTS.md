@@ -15,4 +15,4 @@ A source change does not update installed extensions. For changes to shipped cod
 1. Pick a new semantic version and update the package version and lockfile together. Build from the exact source commit that the release tag will reference.
 2. Build and verify a new versioned ZIP for each platform you intend to list. Check the manifest, permissions, host compatibility, platform, and SHA-256. Never replace an already published version's bytes.
 3. Publish and verify the downloadable release artifacts first. Only then add the new version, artifact URLs, and digests to `catalog.json`. Leave previous releases intact.
-4. Verify that `zai extension catalog` offers the new version on a compatible platform and that `zai extension update` previews the intended checksum. Report the version, release URL, validation, and any untested platforms.
+4. On a compatible platform, verify that `zai extension catalog` lists the extension and `zai extension update <id>` previews the new version and its checksum. Verify the approved upgrade in an isolated profile. Report the version, release URL, validation, and any untested platforms.
