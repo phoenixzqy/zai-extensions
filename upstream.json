@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "extensions": [
+    {
+      "id": "context-mode",
+      "name": "Context Mode",
+      "publisher": "mksglu",
+      "source": "https://github.com/mksglu/context-mode",
+      "package": "context-mode",
+      "entry": "cli.mjs",
+      "agents": ["codex", "copilot-cli", "pi", "claude-code", "opencode"]
+    }
+  ]
+}
