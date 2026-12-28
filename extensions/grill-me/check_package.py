@@ -29,9 +29,12 @@ def check_package(path):
         metadata = yaml.safe_load(archive.read(policy))
         if metadata["policy"]["allow_implicit_invocation"] is not False:
             raise ValueError("Implicit invocation must be disabled")
-        header, body = archive.read(skill).decode().removeprefix("---\n").split("\n---\n", 1)
-        if yaml.safe_load(header)["name"] != "grill-me" or not body.strip():
+        prefix, header, body = archive.read(skill).decode().split("---\n", 2)
+        frontmatter = yaml.safe_load(header)
+        if prefix or frontmatter["name"] != "grill-me" or not body.strip():
             raise ValueError("Expected a nonempty grill-me skill")
+        if frontmatter.get("disable-model-invocation") is not True:
+            raise ValueError("Automatic skill selection must be disabled")
     print(hashlib.sha256(path.read_bytes()).hexdigest(), path)
 
 
