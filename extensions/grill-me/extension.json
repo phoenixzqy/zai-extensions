@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "id": "grill-me",
+  "version": "0.1.0",
+  "host": { "min": "0.1.0", "maxExclusive": "0.2.0" },
+  "permissions": ["agent.skills"],
+  "skills": ["skills/grill-me/SKILL.md"]
+}
