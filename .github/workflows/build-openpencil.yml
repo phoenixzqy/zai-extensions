@@ -1,10 +1,6 @@
-name: Build OpenPencil
+name: Package OpenPencil
 
 on:
-  push:
-    branches: [main]
-    paths-ignore: [catalog.json]
-  workflow_dispatch:
   workflow_call:
 
 permissions:

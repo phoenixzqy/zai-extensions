@@ -1,0 +1,64 @@
+name: Build Extensions
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Compare with published versions or force a build
+        type: choice
+        options: [changed, openpencil, grill-me, all]
+        default: changed
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    runs-on: ubuntu-24.04
+    outputs:
+      openpencil: ${{ steps.plan.outputs.openpencil }}
+      grill_me: ${{ steps.plan.outputs.grill_me }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+          TARGET: ${{ inputs.target || 'changed' }}
+        run: python3 .github/select_builds.py
+
+  openpencil:
+    needs: select
+    if: needs.select.outputs.openpencil == 'true'
+    uses: ./.github/workflows/build-openpencil.yml
+
+  grill_me:
+    name: Package Grill Me
+    needs: select
+    if: needs.select.outputs.grill_me == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Package and verify the skill
+        run: |
+          python3 -m venv "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check/bin/pip" install --only-binary=:all: PyYAML==6.0.3
+          git archive --format=zip -o grill-me-any.zip HEAD:extensions/grill-me extension.json skills
+          "$RUNNER_TEMP/check/bin/python" extensions/grill-me/check_package.py grill-me-any.zip > grill-me-any.zip.sha256
+          sha256sum -c grill-me-any.zip.sha256
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: grill-me-any
+          path: |
+            grill-me-any.zip
+            grill-me-any.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true

@@ -4,6 +4,12 @@ This repository is the reviewed catalog for opt-in extensions to [zai](https://g
 
 `catalog.json` is the versioned catalog. The first release is the [OpenPencil integration](extensions/openpencil/README.md) preview for Linux x64 and a zai build with extension-host schema 1.
 
+## Building extensions
+
+**Build Extensions** checks the full range of each push to `main`. Only changed extension directories that differ from their latest catalog release need packaging. Extension READMEs, catalog edits and workflow-only changes do not trigger packaging. Unchanged extensions keep their published URLs and checksums; no release is republished.
+
+Manual runs default to comparing both directories with their catalog tags. Select `openpencil`, `grill-me`, or `all` to force builds. Tag releases still build the exact tagged source independently. Register new package jobs in the workflow and selector when adding extensions.
+
 ## Submitting an extension
 
 Open a pull request with the publisher identity, source repository, requested permissions, compatible zai versions, and the release artifacts. Include verification instructions and describe whether the extension adds GUI file handlers, agent skills, MCP tools, or a server-side process. Changes to a release must use a new version, rather than replacing the artifact for an existing version.
