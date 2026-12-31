@@ -2,6 +2,28 @@
   "schema": 1,
   "extensions": [
     {
+      "id": "grill-me",
+      "name": "Grill Me",
+      "publisher": "phoenixzqy (independent integration)",
+      "source": "https://github.com/phoenixzqy/zai-extensions/tree/main/extensions/grill-me",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "host": {
+            "min": "0.1.0",
+            "maxExclusive": "0.2.0"
+          },
+          "permissions": ["agent.skills"],
+          "artifacts": {
+            "any": {
+              "url": "https://github.com/phoenixzqy/zai-extensions/releases/download/grill-me-v0.1.0/grill-me-0.1.0-any.zip",
+              "sha256": "daaab9755d093137680d9ba9e5c6aeaef462ff7275120f5e934acc3d80ee3d7d"
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "openpencil",
       "name": "OpenPencil",
       "publisher": "phoenixzqy (independent integration)",
