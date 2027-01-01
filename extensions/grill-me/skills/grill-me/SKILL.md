@@ -16,11 +16,7 @@ Separate facts from decisions. For facts, check accessible evidence read-only. W
 
 Ask every open question whose prerequisites are settled. If one answer could change another question, defer the dependent question. For example, decide whether guests are allowed before asking how many guests each person may bring. Do not impose a question cap. Honor a preference for one question at a time.
 
-Use this format for each question, separating questions with a horizontal rule. Make “yes” accept the recommendation so the user can reply by number.
-
-❓ **Q1 — Scope**: Should the first trial be limited to existing members?
-
-➡️ Yes. This isolates feedback on the activity from problems with joining.
+For each decision, recommend an option and explain the trade-off. Accept alternatives and corrections without treating a recommendation as consent.
 
 Wait for answers. Never count silence or a skipped question as agreement. Rebuild the tree after each reply: remove irrelevant branches, reopen choices affected by corrections, and ask newly independent questions together.
 
