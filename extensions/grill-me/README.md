@@ -16,15 +16,15 @@ The schema 1 ZIP contains `skills/grill-me/`. Where the host does not provision 
 
 Use the active profile's directory if customized. For agents that ignore both policies, keep the file outside skill discovery and explicitly supply its contents only when starting an interview.
 
-In a fresh conversation, “Review my plan” should not load the skill. In another, invoke it with “We want to host a meeting. We haven't decided whether guests can attend.” Expect numbered questions with separate recommendations. Decline guests and verify that the next round drops guest limits. Ask to stop and check that no files were written.
+In a fresh conversation, “Review my plan” should not load the skill. In another, invoke it with “We want to host a meeting. We haven't decided whether guests can attend.” Expect a recommendation and its rationale. Decline guests and verify that the next round drops guest limits. Ask to stop and check that no files were written.
 
 ## Package and verify
 
 From the repository root at the release commit, build the platform-independent archive and check the packaged policy with Python 3 and PyYAML:
 
 ```sh
-git archive --format=zip -o grill-me-0.1.0-any.zip HEAD:extensions/grill-me extension.json skills
-python3 extensions/grill-me/check_package.py grill-me-0.1.0-any.zip
+git archive --format=zip -o grill-me-0.1.1-any.zip HEAD:extensions/grill-me extension.json skills
+python3 extensions/grill-me/check_package.py grill-me-0.1.1-any.zip
 ```
 
-Publish the verified ZIP under `grill-me-v0.1.0` before listing its HTTPS URL and verified SHA-256 in the catalog. Repeat the two invocation checks above in separate sessions after enabling the release in an isolated profile.
+Publish the verified ZIP under `grill-me-v0.1.1` before listing its HTTPS URL and verified SHA-256 in the catalog. Repeat the two invocation checks above in separate sessions after enabling the release in an isolated profile.
