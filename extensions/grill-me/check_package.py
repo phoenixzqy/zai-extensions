@@ -20,7 +20,7 @@ def check_package(path):
         if manifest != {
             "schema": 1,
             "id": "grill-me",
-            "version": "0.1.1",
+            "version": "0.1.2",
             "host": {"min": "0.1.0", "maxExclusive": "0.2.0"},
             "permissions": ["agent.skills"],
             "skills": [skill],

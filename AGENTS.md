@@ -10,7 +10,7 @@
 
 ## Releases
 
-A source change does not update installed extensions. For changes to shipped code, plan the release as part of the task. If you only deliver source, explicitly report that clients cannot update yet.
+A source change does not update installed extensions. Whenever an extension's shipped contents change, bump that extension's semantic version as part of the same change, even if an earlier version bump has not yet been released. Update the manifest and any package metadata, lockfiles, checks, and release instructions that pin the version together. Documentation-only changes outside the package do not require a bump. Plan the release as part of the task; if you only deliver source, explicitly report that clients cannot update yet.
 
 1. Pick a new semantic version and update the package version and lockfile together. Build from the exact source commit that the release tag will reference.
 2. Build and verify a new versioned ZIP for each platform you intend to list. Check the manifest, permissions, host compatibility, platform, and SHA-256. Never replace an already published version's bytes.

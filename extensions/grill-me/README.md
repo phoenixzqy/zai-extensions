@@ -23,8 +23,8 @@ In a fresh conversation, “Review my plan” should not load the skill. In anot
 From the repository root at the release commit, build the platform-independent archive and check the packaged policy with Python 3 and PyYAML:
 
 ```sh
-git archive --format=zip -o grill-me-0.1.1-any.zip HEAD:extensions/grill-me extension.json skills
-python3 extensions/grill-me/check_package.py grill-me-0.1.1-any.zip
+git archive --format=zip -o grill-me-0.1.2-any.zip HEAD:extensions/grill-me extension.json skills
+python3 extensions/grill-me/check_package.py grill-me-0.1.2-any.zip
 ```
 
-Publish the verified ZIP under `grill-me-v0.1.1` before listing its HTTPS URL and verified SHA-256 in the catalog. Repeat the two invocation checks above in separate sessions after enabling the release in an isolated profile.
+Publish the verified ZIP under `grill-me-v0.1.2` before listing its HTTPS URL and verified SHA-256 in the catalog. Repeat the two invocation checks above in separate sessions after enabling the release in an isolated profile.
