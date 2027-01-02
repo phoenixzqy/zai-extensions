@@ -8,6 +8,20 @@
       "source": "https://github.com/phoenixzqy/zai-extensions/tree/main/extensions/grill-me",
       "releases": [
         {
+          "version": "0.1.2",
+          "host": {
+            "min": "0.1.0",
+            "maxExclusive": "0.2.0"
+          },
+          "permissions": ["agent.skills"],
+          "artifacts": {
+            "any": {
+              "url": "https://github.com/phoenixzqy/zai-extensions/releases/download/grill-me-v0.1.2/grill-me-0.1.2-any.zip",
+              "sha256": "1f171d102dfbcd9066796327514b7adb8d8265d7a8c267a8430af19d68c59e83"
+            }
+          }
+        },
+        {
           "version": "0.1.0",
           "host": {
             "min": "0.1.0",
